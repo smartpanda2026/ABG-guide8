@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BVAS v3 Educator for Nurses</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            padding: 20px 10px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #1e2b38);
+            color: white;
+            padding: 25px 20px 20px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            background: #dde4ea;
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 20px 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #27ae60;
+            transition: width 0.3s;
+            border-radius: 5px;
+        }
+
+        .tab-nav {
+            display: flex;
+            overflow-x: auto;
+            padding: 0 10px;
+            gap: 6px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        .tab-btn {
+            flex: 0 0 auto;
+            padding: 10px 16px;
+            background: transparent;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #556b7a;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            color: #1e2b38;
+            border-bottom-color: #27ae60;
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .system-title {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        .system-max {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        .item-card {
+            background: #f9fbfd;
+            border: 1px solid #e1e8f0;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .item-info {
+            flex: 2 1 60%;
+        }
+        .item-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .item-weight {
+            font-size: 0.85rem;
+            background: #eef2f7;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            color: #1e2b38;
+        }
+        .item-desc {
+            font-size: 0.8rem;
+            color: #5d6d7e;
+            margin-top: 4px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+        .checkbox-label input {
+            accent-color: #27ae60;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .score-panel {
+            background: #f0f7f0;
+            border: 1px solid #c8e6c9;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px;
+            text-align: center;
+        }
+        .total-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e2b38;
+        }
+        .score-label {
+            font-size: 0.9rem;
+            color: #4a5c6c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .interpretation {
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px 20px;
+        }
+        .btn {
+            background: #27ae60;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+        }
+        .btn:hover:not(:disabled) {
+            background: #219150;
+        }
+        .btn-outline {
+            background: white;
+            color: #27ae60;
+            border: 2px solid #27ae60;
+        }
+        .btn-outline:hover {
+            background: #e8f5e9;
+        }
+
+        .tip-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            color: #5d4037;
+        }
+
+        @media (max-width: 600px) {
+            .item-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .checkbox-group {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>BVAS v3 Calculator</h1>
+            <p>Birmingham Vasculitis Activity Score – ANCA‑associated vasculitis</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="tab-nav" id="tabNav"></div>
+
+        <!-- Dynamic content injected by JS -->
+        <div id="tabContents"></div>
+
+        <div class="score-panel">
+            <div class="score-label">Total BVAS v3 Score</div>
+            <div class="total-score" id="totalScoreDisplay">0</div>
+            <div class="interpretation" id="interpretationText"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn btn-outline" id="prevBtn" disabled>← Previous</button>
+            <button class="btn" id="nextBtn">Next →</button>
+        </div>
+        <div style="text-align:center; padding-bottom:15px; color:#7f8c8d; font-size:0.8rem;">
+            Educational tool | Only new/worse items count • Persistent items not scored
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- BVAS v3 SYSTEMS DEFINITION (educational weights, total max 63) ---
+            const systems = [
+                {
+                    id: 'general',
+                    name: 'General',
+                    maxScore: 6,
+                    items: [
+                        { id: 'myalgia', name: 'Myalgia', weight: 1, desc: 'Muscle pain due to vasculitis' },
+                        { id: 'arthralgia', name: 'Arthralgia/arthritis', weight: 1, desc: 'Joint pain or swelling' },
+                        { id: 'feverLow', name: 'Fever < 38.5°C', weight: 1, desc: 'Low‑grade fever' },
+                        { id: 'feverHigh', name: 'Fever ≥ 38.5°C', weight: 2, desc: 'High fever' },
+                        { id: 'weightLoss', name: 'Weight loss ≥ 2 kg', weight: 2, desc: 'Unintentional weight loss' }
+                    ]
+                },
+                {
+                    id: 'cutaneous',
+                    name: 'Cutaneous',
+                    maxScore: 6,
+                    items: [
+                        { id: 'purpura', name: 'Purpura', weight: 1, desc: 'Palpable purpura' },
+                        { id: 'ulcer', name: 'Skin ulcer', weight: 1, desc: 'Ulceration' },
+                        { id: 'gangrene', name: 'Gangrene', weight: 2, desc: 'Digital or limb gangrene' },
+                        { id: 'infarct', name: 'Digital infarct', weight: 2, desc: 'Splinter haemorrhages / infarcts' }
+                    ]
+                },
+                {
+                    id: 'mucous',
+                    name: 'Mucous membranes / eyes',
+                    maxScore: 6,
+                    items: [
+                        { id: 'mouthUlcers', name: 'Mouth ulcers', weight: 1, desc: 'Oral ulceration' },
+                        { id: 'genitalUlcers', name: 'Genital ulcers', weight: 1, desc: 'Genital ulceration' },
+                        { id: 'conjunctivitis', name: 'Conjunctivitis / episcleritis', weight: 1, desc: 'Red eye, episcleritis' },
+                        { id: 'retinal', name: 'Retinal exudates / haemorrhage', weight: 2, desc: 'Retinal vasculitis' },
+                        { id: 'retrobulbar', name: 'Retrobulbar mass / proptosis', weight: 1, desc: 'Orbital pseudotumour' }
+                    ]
+                },
+                {
+                    id: 'ent',
+                    name: 'ENT',
+                    maxScore: 6,
+                    items: [
+                        { id: 'nasal', name: 'Bloody nasal discharge / crusts', weight: 2, desc: 'Nasal involvement' },
+                        { id: 'sinus', name: 'Paranasal sinus involvement', weight: 2, desc: 'Sinusitis' },
+                        { id: 'subglottic', name: 'Subglottic stenosis', weight: 2, desc: 'Stridor, tracheal narrowing' },
+                        { id: 'conductive', name: 'Conductive deafness', weight: 1, desc: 'Middle ear involvement' },
+                        { id: 'sensorineural', name: 'Sensorineural deafness', weight: 1, desc: 'Inner ear involvement' }
+                    ]
+                },
+                {
+                    id: 'chest',
+                    name: 'Chest',
+                    maxScore: 9,
+                    items: [
+                        { id: 'dyspnoea', name: 'Dyspnoea / wheeze', weight: 2, desc: 'Asthma‑like symptoms' },
+                        { id: 'nodules', name: 'Nodules or fibrosis', weight: 2, desc: 'Pulmonary nodules' },
+                        { id: 'effusion', name: 'Pleural effusion / pleurisy', weight: 2, desc: 'Pleural disease' },
+                        { id: 'infiltrate', name: 'Infiltrate', weight: 2, desc: 'Alveolar infiltrates' },
+                        { id: 'haemoptysis', name: 'Haemoptysis / haemorrhage', weight: 3, desc: 'Mild‑moderate bleeding' },
+                        { id: 'massiveHaem', name: 'Massive haemoptysis / alveolar haemorrhage', weight: 4, desc: 'Life‑threatening bleeding' }
+                    ]
+                },
+                {
+                    id: 'cardiovascular',
+                    name: 'Cardiovascular',
+                    maxScore: 9,
+                    items: [
+                        { id: 'bruits', name: 'Bruits', weight: 2, desc: 'Arterial bruits' },
+                        { id: 'pulseloss', name: 'New loss of pulses', weight: 3, desc: 'Limb ischaemia' },
+                        { id: 'aortic', name: 'Aortic incompetence', weight: 2, desc: 'New murmur' },
+                        { id: 'pericarditis', name: 'Pericarditis', weight: 2, desc: 'Pericardial rub / pain' },
+                        { id: 'mi', name: 'New myocardial infarction', weight: 2, desc: 'Cardiac ischaemia' },
+                        { id: 'heartFailure', name: 'Cardiac failure / cardiomyopathy', weight: 3, desc: 'Heart failure' }
+                    ]
+                },
+                {
+                    id: 'abdominal',
+                    name: 'Abdominal',
+                    maxScore: 6,
+                    items: [
+                        { id: 'pain', name: 'Abdominal pain', weight: 3, desc: 'Mesenteric ischaemia' },
+                        { id: 'bloodyDiarrhoea', name: 'Bloody diarrhoea', weight: 4, desc: 'GI bleeding' },
+                        { id: 'gbPerf', name: 'Gall bladder perforation', weight: 4, desc: 'Acalculous cholecystitis' },
+                        { id: 'gutInfarct', name: 'Gut infarction', weight: 4, desc: 'Bowel ischaemia' },
+                        { id: 'pancreatitis', name: 'Pancreatitis', weight: 4, desc: 'Pancreatic vasculitis' }
+                    ]
+                },
+                {
+                    id: 'renal',
+                    name: 'Renal',
+                    maxScore: 6,
+                    items: [
+                        { id: 'htn', name: 'Hypertension (diastolic >90 mmHg)', weight: 1, desc: 'New/worse hypertension' },
+                        { id: 'proteinuria', name: 'Proteinuria (>1+ or >0.2 g/24h)', weight: 2, desc: 'Active urinary sediment' },
+                        { id: 'haematuria', name: 'Haematuria (>10 RBC/hpf)', weight: 2, desc: 'Glomerular haematuria' },
+                        { id: 'creat30', name: 'Rising creatinine >30% or CrCl fall >25%', weight: 3, desc: 'Moderate renal impairment' },
+                        { id: 'creat50', name: 'Rising creatinine >50% or CrCl fall >50%', weight: 4, desc: 'Severe renal impairment' }
+                    ]
+                },
+                {
+                    id: 'nervous',
+                    name: 'Nervous system',
+                    maxScore: 9,
+                    items: [
+                        { id: 'headache', name: 'Headache', weight: 1, desc: 'Aseptic meningitis' },
+                        { id: 'meningitis', name: 'Meningitis', weight: 2, desc: 'Inflammatory meningitis' },
+                        { id: 'seizures', name: 'Seizures', weight: 2, desc: 'CNS vasculitis' },
+                        { id: 'stroke', name: 'Stroke', weight: 2, desc: 'Cerebrovascular accident' },
+                        { id: 'cord', name: 'Spinal cord lesion', weight: 2, desc: 'Myelopathy' },
+                        { id: 'cranialNerve', name: 'Cranial nerve palsy', weight: 3, desc: 'Mononeuritis' },
+                        { id: 'sensory', name: 'Sensory peripheral neuropathy', weight: 3, desc: 'Peripheral nerve' },
+                        { id: 'motor', name: 'Motor mononeuritis multiplex', weight: 4, desc: 'Motor neuropathy' }
+                    ]
+                }
+            ];
+
+            // State: for each item, store { newWorse: false, persistent: false }
+            const state = {};
+
+            systems.forEach(sys => {
+                sys.items.forEach(item => {
+                    state[item.id] = { newWorse: false, persistent: false };
+                });
+            });
+
+            let currentTab = 0;
+            const tabNav = document.getElementById('tabNav');
+            const tabContents = document.getElementById('tabContents');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const totalScoreDisplay = document.getElementById('totalScoreDisplay');
+            const interpretationText = document.getElementById('interpretationText');
+            const progressFill = document.getElementById('progressFill');
+
+            function renderTabs() {
+                tabNav.innerHTML = '';
+                systems.forEach((sys, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'tab-btn' + (idx === currentTab ? ' active' : '');
+                    btn.textContent = sys.name;
+                    btn.addEventListener('click', () => switchTab(idx));
+                    tabNav.appendChild(btn);
+                });
+            }
+
+            function renderContent() {
+                tabContents.innerHTML = '';
+                systems.forEach((sys, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'tab-content' + (idx === currentTab ? ' active' : '');
+                    div.innerHTML = `
+                        <div class="system-title">${sys.name}</div>
+                        <div class="system-max">Maximum score for this system: ${sys.maxScore} points</div>
+                        ${sys.items.map(item => `
+                            <div class="item-card">
+                                <div class="item-info">
+                                    <span class="item-name">${item.name}</span>
+                                    <span class="item-weight">weight ${item.weight}</span>
+                                    <div class="item-desc">${item.desc}</div>
+                                </div>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" data-id="${item.id}" data-type="newWorse" ${state[item.id].newWorse ? 'checked' : ''}>
+                                        New / Worse
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" data-id="${item.id}" data-type="persistent" ${state[item.id].persistent ? 'checked' : ''}>
+                                        Persistent
+                                    </label>
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div class="tip-box">
+                            <strong>🩺 Clinical tip:</strong> Only tick <em>New/Worse</em> if the symptom is attributable to active vasculitis and has appeared or worsened in the last 4 weeks. <em>Persistent</em> items are those still present but unchanged – they do <strong>not</strong> add to the score.
+                        </div>
+                    `;
+                    tabContents.appendChild(div);
+                });
+
+                // Attach event listeners
+                document.querySelectorAll('input[data-id]').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const id = e.target.dataset.id;
+                        const type = e.target.dataset.type;
+                        state[id][type] = e.target.checked;
+                        updateScore();
+                    });
+                });
+            }
+
+            function switchTab(index) {
+                if (index === currentTab) return;
+                currentTab = index;
+                updateUI();
+            }
+
+            function updateUI() {
+                renderTabs();
+                renderContent();
+                prevBtn.disabled = currentTab === 0;
+                nextBtn.disabled = currentTab === systems.length - 1;
+                const progress = ((currentTab + 1) / systems.length) * 100;
+                progressFill.style.width = progress + '%';
+                updateScore();
+            }
+
+            function calculateSystemScore(sys) {
+                let raw = 0;
+                sys.items.forEach(item => {
+                    if (state[item.id].newWorse) {
+                        raw += item.weight;
+                    }
+                });
+                return Math.min(raw, sys.maxScore);
+            }
+
+            function updateScore() {
+                let total = 0;
+                systems.forEach(sys => {
+                    total += calculateSystemScore(sys);
+                });
+                totalScoreDisplay.textContent = total;
+
+                if (total === 0) {
+                    interpretationText.innerHTML = '✅ No active vasculitis detected.';
+                } else if (total <= 10) {
+                    interpretationText.innerHTML = '🟡 Low disease activity (BVAS 1‑10).';
+                } else if (total <= 20) {
+                    interpretationText.innerHTML = '🟠 Moderate disease activity (BVAS 11‑20).';
+                } else {
+                    interpretationText.innerHTML = '🔴 High disease activity / severe flare (BVAS >20).';
+                }
+            }
+
+            prevBtn.addEventListener('click', () => {
+                if (currentTab > 0) {
+                    currentTab--;
+                    updateUI();
+                }
+            });
+            nextBtn.addEventListener('click', () => {
+                if (currentTab < systems.length - 1) {
+                    currentTab++;
+                    updateUI();
+                }
+            });
+
+            // Initial render
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
